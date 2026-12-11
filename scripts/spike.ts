@@ -17,6 +17,8 @@ import {
   onChainVersionIndex,
   parseTarId,
   passportDataSchema,
+  passportProfile,
+  rootAssetSchema,
   tarAbi,
   type PassportData,
 } from '@mik/shared';
@@ -93,56 +95,6 @@ async function onChainChecksum(address: `0x${string}`, index: bigint): Promise<H
 
 // ---------- test records ----------
 
-/** README "root profile asset schema", unchanged. */
-const rootSchema = {
-  '@context': {
-    '@version': 1.1,
-    foaf: 'http://xmlns.com/foaf/0.1/',
-    schema: 'http://schema.org/',
-    skos: 'http://www.w3.org/2004/02/skos/core#',
-    xsd: 'http://www.w3.org/2001/XMLSchema#',
-    rdf: 'http://www.w3.org/1999/02/22-rdf-syntax-ns#',
-    organization_key: {
-      '@id': 'https://gateway.satp.ietf.org/asset_schema_org_key',
-      '@context': {
-        public_key: { '@id': 'https://gateway.satp.ietf.org/asset_schema_pub_key', '@type': 'schema:string' },
-        issued: { '@id': 'https://gateway.satp.ietf.org/asset_schema_key_issued', '@type': 'schema:string' },
-      },
-    },
-    qualities: { '@id': 'https://gateway.satp.ietf.org/asset_schema_qualities' },
-  },
-  '@id': 'https://gateway.satp.ietf.org/asset_schema/',
-};
-
-/** Draft Product Passport asset profile, modelled on the README's DCAP profile. */
-function passportProfile(rootTarId: string) {
-  const base = 'https://made-in-kosovo.example/passport/';
-  return {
-    '@context': [
-      rootTarId,
-      {
-        '@version': 1.1,
-        asset_schema: 'https://gateway.satp.ietf.org/asset_schema/',
-        ProductPassport: `${base}ProductPassport`,
-        passportId: { '@id': `${base}passportId`, '@type': 'schema:string' },
-        product: { '@id': 'schema:Product' },
-        batch: { '@id': `${base}batch` },
-        producer: { '@id': 'schema:manufacturer' },
-        composition: { '@id': `${base}composition`, '@container': '@list' },
-        certificates: { '@id': `${base}certificates`, '@container': '@list' },
-        issuedAt: { '@id': 'schema:dateCreated', '@type': 'xsd:dateTime' },
-      },
-    ],
-    '@id': `${base}profile`,
-    'schema:title': 'Asset Profile for Made in Kosovo Product Passports',
-    'tar:qualities': {
-      owner_transferability: 'non transferable',
-      network_transferability: 'evm_compatible_network',
-      jurisdiction: { ownerJurisdictionScope: { territory: 'Kosovo' } },
-    },
-  };
-}
-
 function passportV1(profileTarId: string): PassportData {
   return passportDataSchema.parse({
     '@context': profileTarId,
@@ -174,7 +126,7 @@ async function main() {
   check('Registry Swagger reachable', swagger.status === 200, REGISTRY_URL);
 
   step('1. TAR Profile chain: root asset schema -> passport profile');
-  const root = await registerRaw(canonicalJson(rootSchema), 'root schema');
+  const root = await registerRaw(canonicalJson(rootAssetSchema), 'root schema');
   console.log(`  root schema TAR: ${root.tar.id}  (${root.ms} ms)`);
   const profile = await registerRaw(canonicalJson(passportProfile(root.tar.id)), 'passport profile');
   console.log(`  passport profile TAR: ${profile.tar.id}  (${profile.ms} ms)`);
