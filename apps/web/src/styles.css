@@ -199,3 +199,175 @@ button.link {
   margin-bottom: 8px;
   padding-bottom: 8px;
 }
+
+/* ---------- public passport page (/p/:id), mobile-first ---------- */
+
+.public {
+  max-width: 560px;
+}
+
+.small {
+  font-size: 14px;
+}
+
+.fact {
+  display: contents;
+}
+
+.banner {
+  border-radius: 12px;
+  padding: 16px;
+  margin: 8px 0 16px;
+  border: 2px solid;
+}
+
+.banner p {
+  margin: 4px 0;
+}
+
+.banner .banner-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0 0 4px;
+}
+
+.banner button {
+  margin-top: 10px;
+  min-height: 44px;
+}
+
+.banner-verified,
+.badge-verified {
+  background: #e7f6ea;
+  border-color: #1e8e3e;
+  color: #0d5223;
+}
+
+.banner-mismatch,
+.badge-mismatch {
+  background: #fdecec;
+  border-color: #c5221f;
+  color: #8a1512;
+}
+
+.banner-unreachable,
+.badge-unreachable {
+  background: #fff6e0;
+  border-color: #e3a008;
+  color: #6b4a00;
+}
+
+.banner-checking,
+.banner-unknown,
+.badge-checking {
+  background: #f0f0f0;
+  border-color: #c4c4c4;
+  color: #333;
+}
+
+.banner-extra {
+  font-weight: 600;
+}
+
+.warning {
+  background: #c5221f;
+  color: #fff;
+  font-weight: 700;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin: 0 0 16px;
+}
+
+.product-name {
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+.category {
+  text-transform: capitalize;
+  color: #666;
+  margin: 0 0 8px;
+}
+
+.plain-list,
+.history {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.plain-list > li,
+.history > li {
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.plain-list > li:last-child,
+.history > li:last-child {
+  border-bottom: none;
+}
+
+.history > li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid;
+  white-space: nowrap;
+}
+
+.how code {
+  font-size: 13px;
+}
+
+.hash-row {
+  border-top: 1px solid #eee;
+  margin-top: 12px;
+  padding-top: 8px;
+}
+
+.hash-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.hashes {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 8px;
+  margin: 6px 0 0;
+}
+
+.hashes dt {
+  color: #666;
+  font-size: 13px;
+}
+
+.hashes dd {
+  margin: 0;
+  font-size: 12px;
+}
+
+@media (max-width: 420px) {
+  .public .facts,
+  .hashes {
+    grid-template-columns: 1fr;
+  }
+
+  .public .facts dd,
+  .hashes dd {
+    margin-bottom: 6px;
+  }
+}
