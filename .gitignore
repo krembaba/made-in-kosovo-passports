@@ -1,0 +1,18 @@
+node_modules/
+dist/
+coverage/
+*.log
+
+# Secrets: commit .env.example only
+.env
+.env.*
+!.env.example
+
+# Local data
+*.sqlite
+*.sqlite-journal
+*.db
+apps/api/data/
+
+# Registry's file store (TAR payloads and receipts index)
+infra/registry/dcap-web-data/

@@ -1,0 +1,26 @@
+{
+  "name": "made-in-kosovo-passports",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @mik/api --filter @mik/web dev",
+    "spike": "tsx --env-file-if-exists=.env scripts/spike.ts",
+    "seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
+    "tamper": "tsx --env-file-if-exists=.env scripts/tamper.ts",
+    "test": "vitest run",
+    "typecheck": "pnpm -r --parallel typecheck && tsc -p scripts --noEmit"
+  },
+  "devDependencies": {
+    "@mik/shared": "workspace:*",
+    "@types/node": "^26.6.12",
+    "canonicalize": "^5.1.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "viem": "^2.58.13",
+    "vitest": "^5.1.2"
+  }
+}

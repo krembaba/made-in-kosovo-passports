@@ -1,0 +1,24 @@
+# Compellio Registry (DCAP.Web) + a local test blockchain.
+# For local development only: the private key below is the public Hardhat/Anvil
+# test key from the DCAP.Web README. Never use it on a real network.
+
+services:
+  chain:
+    image: ghcr.io/foundry-rs/foundry:latest
+    command: ["anvil --host 0.0.0.0 --chain-id 31337"]
+    ports:
+      - "8545:8545"
+
+  registry:
+    image: ghcr.io/compellio/dcap-web:latest
+    depends_on:
+      - chain
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dcap-web-data:/data
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      DCAP__PrivateKey: "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
+      DCAP__BlockchainUrl: "http://chain:8545/"
+      DCAP__BlockchainId: "31337"
