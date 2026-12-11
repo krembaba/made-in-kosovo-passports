@@ -7,7 +7,8 @@ import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import * as schema from './schema.ts';
 
 export { schema };
-export type Db = BetterSQLite3Database<typeof schema>;
+/** `$client` is the raw better-sqlite3 handle, for scripts that want plain SQL (e.g. tamper). */
+export type Db = BetterSQLite3Database<typeof schema> & { $client: Database.Database };
 
 const migrationsFolder = fileURLToPath(new URL('../../drizzle', import.meta.url));
 
