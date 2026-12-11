@@ -1,0 +1,24 @@
+# Compellio Registry (DCAP.Web) writing to the Etherlink Shadownet TESTNET (chain 127823). No local chain.
+#
+# Run from the repo root, so the wallet key is read from the git-ignored .env (never from this file):
+#   docker compose -f infra/registry/docker-compose.yml down        # frees port 8080
+#   pnpm registry:shadownet
+#
+# DCAP_PRIVATE_KEY must belong to a NEW wallet made only for this challenge, funded from
+# https://shadownet.faucet.etherlink.com. Never use a mainnet wallet.
+
+name: registry-shadownet
+
+services:
+  registry:
+    image: ghcr.io/compellio/dcap-web:latest
+    ports:
+      - "8080:8080"
+    volumes:
+      # Separate from the local data: TAR ids and versions differ per chain.
+      - ./dcap-web-data-shadownet:/data
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      DCAP__PrivateKey: "${DCAP_PRIVATE_KEY:?Set DCAP_PRIVATE_KEY in .env (testnet-only wallet)}"
+      DCAP__BlockchainUrl: "${SHADOWNET_RPC_URL:-https://node.shadownet.etherlink.com}"
+      DCAP__BlockchainId: "127823"

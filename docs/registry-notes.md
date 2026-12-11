@@ -66,7 +66,9 @@ Profiles are TARs themselves (README, "Data initialization"):
 3. Every passport uses `"@context": profileTarId`.
 
 The Registry does not validate `@context` at all; it only stores it. Both profile TARs must be registered once per chain
-(local and Shadownet get different ids). `pnpm seed` should do this and write the id to `PASSPORT_PROFILE_TAR_ID`.
+(local and Shadownet get different ids). **Implemented:** the API registers both on first start per chain (through the
+queue, confirmed on-chain) and stores the ids in the `tar_profiles` table, not in `.env`. A chain reset deletes the DB
+too, so a stale profile id can't survive it. `PASSPORT_PROFILE_TAR_ID` is only an optional override.
 Spike run ids (local, throwaway): root `…0x5fbdb231…`, profile `…0xe7f1725e…`.
 
 ## Endpoint details (Swagger + source)
@@ -108,5 +110,8 @@ Spike run ids (local, throwaway): root `…0x5fbdb231…`, profile `…0xe7f1725
 - Is there a shared Product / Digital Product Passport TAR Profile on Shadownet that we should reference, or is
   registering our own profile (above) what you expect?
 - Is the swallowed-failure-on-PUT behaviour known? Is there a planned fix, or should clients verify on-chain as we do?
-- Shadownet: which RPC URL do you recommend for a browser page (CORS)? Are we expected to run our own Registry against
-  Shadownet with our own wallet?
+- Shadownet: are we expected to run our own Registry against Shadownet with our own wallet (that's what
+  `infra/registry/docker-compose.shadownet.yml` does), or is there a shared one?
+  RPC, checked 2026-12-11: `https://node.shadownet.etherlink.com` answers `eth_chainId` = `0x1f34f` (127823) with
+  `Access-Control-Allow-Origin: *`, so the public page can use it from a phone. `relay.shadownet.etherlink.com` has
+  `eth_chainId` disabled; don't use it.
