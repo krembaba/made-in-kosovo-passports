@@ -23,9 +23,3 @@ export function publicPassportUrl(id: string): string {
   const base = (import.meta.env.PUBLIC_BASE_URL || window.location.origin).replace(/\/+$/, '');
   return `${base}/p/${id}`;
 }
-
-/** Block explorer link on the testnet (VITE_EXPLORER_URL_<chainId>); none for the local chain. */
-export function explorerAddressUrl(chainId: number, address: string): string | undefined {
-  const base = (import.meta.env as Record<string, string | undefined>)[`VITE_EXPLORER_URL_${chainId}`];
-  return base ? `${base.replace(/\/+$/, '')}/address/${address}` : undefined;
-}

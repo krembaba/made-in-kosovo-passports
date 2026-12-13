@@ -5,7 +5,8 @@ import { api } from '../../api.ts';
 import { useLoad } from '../../useLoad.ts';
 import { PassportForm, emptyCertificate, fieldsFromData, recordParts, type PassportFields } from './PassportForm.tsx';
 import { QrCode } from './QrCode.tsx';
-import { explorerAddressUrl, publicPassportUrl } from './producerState.ts';
+import { explorerAddressUrl } from '../../chain.ts';
+import { publicPassportUrl } from './producerState.ts';
 
 /** Batch detail: QR code for the label, version history, "Add certificate / update" (= a new TAR version). */
 export function BatchDetail() {
