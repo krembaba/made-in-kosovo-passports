@@ -33,6 +33,7 @@ Source: BlockJump Getting Started guide v1.1 (Registry API and BCBCTI).
 > **Spike done (2026-12-11), see `docs/registry-notes.md`.** In short: the Registry hashes the *raw request body*, so we
 > always send `canonicalJson(record)` (JCS) and store that exact string. Registry version `n` is on-chain
 > `getChecksum(n - 1)`. A failed on-chain PUT still returns 201, so the API checks the chain after every PUT.
+> The API registers the TAR Profile itself, once per chain, and keeps its id in the `tar_profiles` table.
 
 * Runs locally with Docker. Copy `docker-compose.yml` from the Registry README's Deployment section into `infra/registry/`, then run `docker compose up -d`. This starts the Registry and a local test chain with prefunded accounts.
    * Registry API: `http://localhost:8080`, Swagger UI at `/swagger`
@@ -177,10 +178,11 @@ Work on branches (`dion/*`, `shpat/*`) and merge to `main` through pull requests
 
 pnpm 10 is pinned in `package.json` (`packageManager`). It must be on PATH, because `pnpm dev` and `pnpm typecheck` call pnpm recursively: `npm i -g pnpm@10` (or `corepack enable` from an admin shell).
 
-* `docker compose -f infra/registry/docker-compose.yml up -d`
+* `pnpm registry` (= `docker compose -f infra/registry/docker-compose.yml up -d`); `pnpm registry:shadownet` for the testnet Registry (key from `.env`)
 * `pnpm i && pnpm dev` (API on :3000, web on :5173)
 * `pnpm spike` (registers real TARs on the configured chain and checks the whole loop)
-* `pnpm seed`
+* `pnpm seed` (demo batches through the running API, so they use its queue; skips existing ones)
+* `pnpm --filter @mik/api db:generate` (after changing `apps/api/src/db/schema.ts`; the API applies migrations at startup)
 * `pnpm tamper <passportId>`
 * `pnpm test`
 * `pnpm typecheck`

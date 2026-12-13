@@ -8,6 +8,8 @@
   },
   "scripts": {
     "dev": "pnpm --parallel --filter @mik/api --filter @mik/web dev",
+    "registry": "docker compose -f infra/registry/docker-compose.yml up -d",
+    "registry:shadownet": "docker compose --env-file .env -f infra/registry/docker-compose.shadownet.yml up -d",
     "spike": "tsx --env-file-if-exists=.env scripts/spike.ts",
     "seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
     "tamper": "tsx --env-file-if-exists=.env scripts/tamper.ts",
