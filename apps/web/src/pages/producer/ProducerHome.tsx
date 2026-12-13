@@ -13,11 +13,19 @@ export function ProducerHome() {
 
   return (
     <main className="page">
-      <h1>My batches</h1>
+      <div className="page-head">
+        <div>
+          <h1>My batches</h1>
+          <p className="muted">Each batch gets a passport registered on-chain and a QR code for its label.</p>
+        </div>
+        <Link className="button primary" to="/producer/new">
+          + New batch
+        </Link>
+      </div>
       {producers.state === 'error' && <p role="alert">{producers.error}</p>}
       {producers.state === 'ready' && (
-        <label className="picker">
-          Producer (demo, no login)
+        <label className="picker card">
+          <span className="eyebrow">Producer (demo, no login)</span>
           <select value={producer?.id ?? ''} onChange={(e) => selectProducer(e.target.value)}>
             {producers.data.map((p) => (
               <option key={p.id} value={p.id}>
@@ -27,39 +35,42 @@ export function ProducerHome() {
           </select>
         </label>
       )}
-      <p>
-        <Link className="button primary" to="/producer/new">
-          + New batch
-        </Link>
-      </p>
       {passports.state === 'loading' && <p className="muted">Loading…</p>}
       {passports.state === 'error' && <p role="alert">{passports.error}</p>}
       {passports.state === 'ready' && passports.data.length === 0 && (
-        <p className="muted">No batches yet. Create the first one: it gets a passport registered on-chain and a QR code.</p>
+        <p className="card empty muted">
+          No batches yet. Create the first one: it gets a passport registered on-chain and a QR code.
+        </p>
       )}
       {passports.state === 'ready' && passports.data.length > 0 && (
-        <table>
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th>Batch</th>
-              <th>Version</th>
-              <th>Created</th>
-            </tr>
-          </thead>
-          <tbody>
-            {passports.data.map((p) => (
-              <tr key={p.id}>
-                <td>
-                  <Link to={`/producer/passports/${p.id}`}>{p.productName}</Link>
-                </td>
-                <td>{p.batchCode}</td>
-                <td>v{p.currentVersion}</td>
-                <td>{p.createdAt.slice(0, 10)}</td>
+        <div className="card table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Batch</th>
+                <th>Version</th>
+                <th>Created</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {passports.data.map((p) => (
+                <tr key={p.id}>
+                  <td>
+                    <Link className="row-link" to={`/producer/passports/${p.id}`}>
+                      {p.productName}
+                    </Link>
+                  </td>
+                  <td className="mono">{p.batchCode}</td>
+                  <td>
+                    <span className="pill">v{p.currentVersion}</span>
+                  </td>
+                  <td className="muted">{p.createdAt.slice(0, 10)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </main>
   );

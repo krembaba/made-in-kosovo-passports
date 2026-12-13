@@ -42,9 +42,9 @@ export function NewBatch() {
       {producers.state === 'error' && <p role="alert">{producers.error}</p>}
       {producer && (
         <>
-          <p className="muted">
-            Producer: {producer.name}, {producer.village} ({producer.municipality}). Origin, producer and the issue date
-            go into the passport automatically.
+          <p className="note">
+            Producer: <strong>{producer.name}</strong>, {producer.village} ({producer.municipality}). Origin, producer and
+            the issue date go into the passport automatically.
           </p>
           <PassportForm
             value={fields}

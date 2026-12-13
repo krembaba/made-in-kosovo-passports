@@ -33,42 +33,50 @@ function Detail({ passport, onUpdated }: { passport: PassportDetail; onUpdated: 
 
   return (
     <>
-      <h1>
-        {passport.productName} · {passport.batchCode}
-      </h1>
-      <p className="muted">
-        Passport <strong>{passport.id}</strong>, version {passport.currentVersion}
-      </p>
+      <div className="page-head">
+        <div>
+          <h1>
+            {passport.productName} <span className="title-sub">· {passport.batchCode}</span>
+          </h1>
+          <p className="muted">
+            Passport <strong className="mono">{passport.id}</strong> · <span className="pill">v{passport.currentVersion}</span>
+          </p>
+        </div>
+        <Link className="button" to={`/p/${passport.id}`}>
+          Open the public page →
+        </Link>
+      </div>
 
-      <section className="card">
-        <h2>QR code for the label</h2>
-        <QrCode url={publicUrl} fileName={`passport-${passport.id}.png`} />
-        <p>
-          <Link to={`/p/${passport.id}`}>Open the public page</Link>
-        </p>
-      </section>
+      <div className="grid-2">
+        <section className="card">
+          <h2>QR code for the label</h2>
+          <QrCode url={publicUrl} fileName={`passport-${passport.id}.png`} />
+        </section>
 
-      <section className="card">
-        <h2>Registry record</h2>
-        <dl className="facts">
-          <dt>TAR id</dt>
-          <dd className="mono">{passport.tarId}</dd>
-          <dt>Contract</dt>
-          <dd className="mono">
-            {explorer ? <a href={explorer}>{passport.contractAddress}</a> : passport.contractAddress}
-          </dd>
-          <dt>Chain</dt>
-          <dd>{passport.chainId === 31337 ? '31337 (local test chain)' : passport.chainId}</dd>
-        </dl>
-      </section>
+        <section className="card">
+          <h2>Registry record</h2>
+          <dl className="facts stacked">
+            <dt>TAR id</dt>
+            <dd className="mono">{passport.tarId}</dd>
+            <dt>Contract</dt>
+            <dd className="mono">
+              {explorer ? <a href={explorer}>{passport.contractAddress}</a> : passport.contractAddress}
+            </dd>
+            <dt>Chain</dt>
+            <dd>{passport.chainId === 31337 ? '31337 (local test chain)' : passport.chainId}</dd>
+          </dl>
+        </section>
+      </div>
 
       <section className="card">
         <h2>Versions</h2>
-        <ol className="versions">
+        <ol className="timeline">
           {[...passport.versions].reverse().map((v) => (
             <li key={v.version} value={v.version}>
-              <strong>v{v.version}</strong> {v.changeNote ?? '—'}{' '}
-              <span className="muted">{v.createdAt.replace('T', ' ').replace('Z', ' UTC')}</span>
+              <div className="timeline-head">
+                <span className="pill">v{v.version}</span> <strong>{v.changeNote ?? '—'}</strong>
+              </div>
+              <div className="muted small">{v.createdAt.replace('T', ' ').replace('Z', ' UTC')}</div>
               <details>
                 <summary>Registered JSON</summary>
                 <pre>{JSON.stringify(v.data, null, 2)}</pre>
@@ -111,14 +119,14 @@ function UpdateSection({
       <section className="card">
         <h2>Update this passport</h2>
         <p className="muted">Each update is registered as a new TAR version. Older versions stay visible and verifiable.</p>
-        <p className="actions">
+        <div className="actions">
           <button type="button" className="primary" onClick={() => open(true)}>
             + Add certificate
           </button>
           <button type="button" onClick={() => open(false)}>
             Correct details
           </button>
-        </p>
+        </div>
       </section>
     );
   }
@@ -165,7 +173,7 @@ function UpdateSection({
           </label>
         </fieldset>
       </PassportForm>
-      <p>
+      <p className="cancel">
         <button type="button" className="link" disabled={busy} onClick={() => setMode({ kind: 'closed' })}>
           Cancel
         </button>

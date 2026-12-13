@@ -66,6 +66,8 @@ function Passport({ passport }: { passport: PublicPassport }) {
   const results = verification.state === 'done' ? verification.results : [];
   const resultFor = (version: number) => results.find((r) => r.version === version);
   const summary = summarise(results);
+  const timelineStatus = (version: number) =>
+    verification.state === 'checking' ? 'checking' : (resultFor(version)?.status ?? 'unreachable');
 
   return (
     <>
@@ -90,11 +92,14 @@ function Passport({ passport }: { passport: PublicPassport }) {
 
       <section className="card">
         <h2>Version history</h2>
-        <ol className="history">
+        <ol className="history timeline">
           {versions.map((v) => (
-            <li key={v.version}>
+            <li key={v.version} className={`timeline-${timelineStatus(v.version)}`}>
               <div>
-                <strong>v{v.version}</strong> · {v.changeNote ?? 'Update'} · {formatDate(v.createdAt) ?? '—'}
+                <div className="timeline-head">
+                  <span className="pill">v{v.version}</span> <strong>{v.changeNote ?? 'Update'}</strong>
+                </div>
+                <div className="muted small">{formatDate(v.createdAt) ?? '—'}</div>
               </div>
               <StatusBadge status={verification.state === 'checking' ? 'checking' : resultFor(v.version)?.status} />
             </li>
@@ -103,6 +108,11 @@ function Passport({ passport }: { passport: PublicPassport }) {
       </section>
 
       <HowChecked passport={passport} verification={verification} versions={versions.map((v) => v.version)} />
+
+      <footer className="public-footer">
+        Registered through the Compellio Registry as a Tokenised Asset Record. Checked in your browser, directly against
+        the blockchain.
+      </footer>
     </>
   );
 }
@@ -121,42 +131,64 @@ function StatusBanner({
   if (verification.state === 'checking') {
     return (
       <section className="banner banner-checking" aria-live="polite">
-        <p className="banner-title">Checking against the blockchain…</p>
+        <span className="banner-icon spinner" aria-hidden="true" />
+        <div className="banner-body">
+          <p className="banner-title">Checking against the blockchain…</p>
+        </div>
       </section>
     );
   }
   if (!summary) {
     return (
       <section className="banner banner-unreachable" role="alert">
-        <p className="banner-title">{statusLabel.unreachable}</p>
-        {verification.error && <p className="small">{verification.error}</p>}
-        <button type="button" onClick={onCheckAgain}>
-          Check again
-        </button>
+        <BannerIcon status="unreachable" />
+        <div className="banner-body">
+          <p className="banner-title">{withoutIcon(statusLabel.unreachable)}</p>
+          {verification.error && <p className="small">{verification.error}</p>}
+          <button type="button" onClick={onCheckAgain}>
+            Check again
+          </button>
+        </div>
       </section>
     );
   }
   const latestError = verification.results.find((r) => r.version === summary.latestVersion)?.error;
   return (
     <section className={`banner banner-${summary.status}`} role={summary.status === 'verified' ? 'status' : 'alert'}>
-      <p className="banner-title">{statusLabel[summary.status]}</p>
-      <p className="small">
-        {summary.status === 'verified' && `Version ${summary.latestVersion} is exactly the data registered on the blockchain.`}
-        {summary.status === 'mismatch' && `Version ${summary.latestVersion} is not the data that was registered on the blockchain.`}
-        {summary.status === 'unreachable' && `Version ${summary.latestVersion} could not be checked. ${latestError ?? ''}`}
-      </p>
-      {summary.olderProblems.map((p) => (
-        <p key={p} className="small banner-extra">
-          {p.includes('does not match') ? '✗ ' : '⚠ '}
-          {p}
+      <BannerIcon status={summary.status} />
+      <div className="banner-body">
+        <p className="banner-title">{withoutIcon(statusLabel[summary.status])}</p>
+        <p className="small">
+          {summary.status === 'verified' && `Version ${summary.latestVersion} is exactly the data registered on the blockchain.`}
+          {summary.status === 'mismatch' && `Version ${summary.latestVersion} is not the data that was registered on the blockchain.`}
+          {summary.status === 'unreachable' && `Version ${summary.latestVersion} could not be checked. ${latestError ?? ''}`}
         </p>
-      ))}
-      <button type="button" onClick={onCheckAgain}>
-        Check again
-      </button>
+        {summary.olderProblems.map((p) => (
+          <p key={p} className="small banner-extra">
+            {p.includes('does not match') ? '✗ ' : '⚠ '}
+            {p}
+          </p>
+        ))}
+        <button type="button" onClick={onCheckAgain}>
+          Check again
+        </button>
+      </div>
     </section>
   );
 }
+
+const bannerIcon: Record<VersionStatus, string> = { verified: '✓', mismatch: '✗', unreachable: '⚠' };
+
+/** The banner shows the status glyph large, in its own circle, so the title drops the glyph. */
+function BannerIcon({ status }: { status: VersionStatus }) {
+  return (
+    <span className="banner-icon" aria-hidden="true">
+      {bannerIcon[status]}
+    </span>
+  );
+}
+
+const withoutIcon = (label: string) => label.replace(/^[✓✗⚠]\s*/, '');
 
 function StatusBadge({ status }: { status: VersionStatus | 'checking' | undefined }) {
   if (status === 'checking') return <span className="badge badge-checking">Checking…</span>;
@@ -166,11 +198,11 @@ function StatusBadge({ status }: { status: VersionStatus | 'checking' | undefine
 
 // ---------- passport details (from the latest version) ----------
 
-function Facts({ rows }: { rows: [string, ReactNode][] }) {
+function Facts({ rows, className = '' }: { rows: [string, ReactNode][]; className?: string }) {
   const shown = rows.filter(([, value]) => value !== undefined && value !== null && value !== '');
   if (shown.length === 0) return <p className="muted">No details.</p>;
   return (
-    <dl className="facts">
+    <dl className={`facts ${className}`.trim()}>
       {shown.map(([label, value]) => (
         <div key={label} className="fact">
           <dt>{label}</dt>
@@ -185,11 +217,12 @@ function ProductSection({ view }: { view: PassportView }) {
   const { product, batch } = view;
   const quantity = [batch.quantity, batch.unit].filter(Boolean).join(' × ');
   return (
-    <section className="card">
-      <h1 className="product-name">{product.name ?? 'Unnamed product'}</h1>
+    <section className="card product">
       {product.category && <p className="category">{product.category}</p>}
-      {product.description && <p>{product.description}</p>}
+      <h1 className="product-name">{product.name ?? 'Unnamed product'}</h1>
+      {product.description && <p className="description">{product.description}</p>}
       <Facts
+        className="stats"
         rows={[
           ['Batch', batch.code],
           ['Produced', formatDate(batch.productionDate)],
@@ -257,7 +290,7 @@ function CertificatesSection({ view }: { view: PassportView }) {
       ) : (
         <ul className="plain-list">
           {view.certificates.map((c, i) => (
-            <li key={i}>
+            <li key={i} className="certificate">
               <strong>{c.name ?? 'Certificate'}</strong>
               <Facts
                 rows={[
@@ -318,7 +351,7 @@ function HowChecked({
       {versions.map((version) => {
         const r = results.find((x) => x.version === version);
         return (
-          <div key={version} className="hash-row">
+          <div key={version} className={`hash-row${r ? ` hash-${r.status}` : ''}`}>
             <div className="hash-head">
               <strong>v{version}</strong>
               <StatusBadge status={verification.state === 'checking' ? 'checking' : r?.status} />
